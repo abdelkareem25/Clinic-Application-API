@@ -58,7 +58,7 @@ namespace ClinicApplication.Services.Classes
             var clinic = await _clinicRepository.GetById(id, ct);
             if (clinic == null) return false;
             // validation?
-            _mapper.Map(dto, clinic); // ?
+            _mapper.Map(dto, clinic); 
             var result = await _clinicRepository.UpdateAsync(clinic, ct) > 0;
             return result;
         }
