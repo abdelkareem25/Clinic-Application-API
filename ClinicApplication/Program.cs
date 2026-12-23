@@ -1,5 +1,10 @@
 
 using ClinicApplication.Contexts;
+using ClinicApplication.Profiles;
+using ClinicApplication.Repositores.Classes;
+using ClinicApplication.Repositores.Interfaces;
+using ClinicApplication.Services.Classes;
+using ClinicApplication.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClinicApplication
@@ -10,8 +15,9 @@ namespace ClinicApplication
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            
 
+
+            #region Services
             builder.Services.AddControllers();
             builder.Services.AddSwaggerGen();
             builder.Services.AddDbContext<ClinicDbContext>(options =>
@@ -20,6 +26,15 @@ namespace ClinicApplication
                     builder.Configuration.GetConnectionString("DefaultConnection")
                 );
             });
+            builder.Services.AddAutoMapper(options =>
+            {
+                options.AddProfile(new MappingProfile());
+            });
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            builder.Services.AddScoped<IClinicService, ClinicService>();
+            #endregion
+
+            #region MiddleWares
             var app = builder.Build();
             await app.MigrationAndSeedAsync();
             // Configure the HTTP request pipeline.
@@ -31,7 +46,8 @@ namespace ClinicApplication
 
             app.UseHttpsRedirection();
             app.UseAuthorization();
-            app.MapControllers();
+            app.MapControllers(); 
+            #endregion
 
             app.Run();
         }
