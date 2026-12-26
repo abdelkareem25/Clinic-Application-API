@@ -1,5 +1,6 @@
 
 using ClinicApplication.Contexts;
+using ClinicApplication.Exceptions;
 using ClinicApplication.Profiles;
 using ClinicApplication.Repositores.Classes;
 using ClinicApplication.Repositores.Interfaces;
@@ -32,18 +33,19 @@ namespace ClinicApplication
             });
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             builder.Services.AddScoped<IClinicService, ClinicService>();
+            builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
             #endregion
 
             #region MiddleWares
             var app = builder.Build();
             await app.MigrationAndSeedAsync();
             // Configure the HTTP request pipeline.
+            app.UseExceptionHandler();
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
-
             app.UseHttpsRedirection();
             app.UseAuthorization();
             app.MapControllers(); 

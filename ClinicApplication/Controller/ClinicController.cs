@@ -1,6 +1,5 @@
 ﻿using ClinicApplication.DTOs.Clinic;
 using ClinicApplication.Services.Interfaces;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClinicApplication.Controller
@@ -26,7 +25,7 @@ namespace ClinicApplication.Controller
         [HttpGet("{id:int}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<ClinicDto>>GetById(int id,CancellationToken ct)
+        public async Task<ActionResult<ClinicDto>> GetById(int id, CancellationToken ct)
         {
             var clinic = await _clinicService.GetByIdAsync(id, ct);
             return clinic is null ? NotFound() : Ok(clinic);
@@ -35,19 +34,26 @@ namespace ClinicApplication.Controller
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<ClinicDto>>Create(CreateClinicDto dto , CancellationToken ct)
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<ClinicDto>> Create(CreateClinicDto dto, CancellationToken ct)
         {
             var clinic = await _clinicService.CreateAsync(dto, ct);
             return CreatedAtAction(nameof(GetById), new { id = clinic.Id }, clinic);
+
         }
 
         [HttpPut("{id:int}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> Update(int id ,UpdateClinicDto dto, CancellationToken ct)
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> Update(int id, UpdateClinicDto dto, CancellationToken ct)
         {
+
             return await _clinicService.UpdateAsync(id, dto, ct) ? NoContent() : NotFound();
+
         }
         [HttpDelete("{id:int}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -57,7 +63,7 @@ namespace ClinicApplication.Controller
             return await _clinicService.DeleteAsync(id, ct) ? NoContent() : NotFound();
         }
         [HttpPatch("{id:int}/Status")]
-        public async Task<IActionResult> ChangeStatus(int id,UpdateClinicStatusDto dto , CancellationToken ct)
+        public async Task<IActionResult> ChangeStatus(int id, UpdateClinicStatusDto dto, CancellationToken ct)
         {
             return await _clinicService.ChangeStatusAsync(id, dto, ct) ? NoContent() : NotFound();
         }

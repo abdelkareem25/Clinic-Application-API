@@ -40,9 +40,6 @@ namespace ClinicApplication.Controller
         public async Task<ActionResult<DoctorDto>> Create(CreateDoctorDto dto, CancellationToken ct)
         {
             var doctor = await _doctorService.CreateAsync(dto, ct);
-            // some kind of validation
-            // .
-            // .
             return CreatedAtAction(nameof(GetById), new { id = doctor.Id }, doctor);
 
         }
