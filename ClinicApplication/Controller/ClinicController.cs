@@ -1,12 +1,11 @@
-﻿using ClinicApplication.DTOs.Clinic;
+﻿using ClinicApplication.Controller.SharedController;
+using ClinicApplication.DTOs.Clinic;
 using ClinicApplication.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClinicApplication.Controller
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class ClinicController : ControllerBase
+    public class ClinicController : ApiBaseController
     {
         private readonly IClinicService _clinicService;
 

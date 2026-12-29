@@ -16,6 +16,12 @@ namespace ClinicApplication.DataSeeding
                 dbContext.Clinics.AddRange(clinics);
                 logger.LogInformation($"Seeded {clinics.Count} clinics");
             }
+            if (!await dbContext.Patients.AnyAsync(ct))
+            {
+                var patients = LoadFromJson<Patient>(filePath, "patients.json");
+                dbContext.AddRange(patients);
+                logger.LogInformation($"Seeded {patients.Count} clinics");
+            }
             if (dbContext.ChangeTracker.HasChanges())
             {
                 await dbContext.SaveChangesAsync(ct);
@@ -28,7 +34,7 @@ namespace ClinicApplication.DataSeeding
             if (!File.Exists(path))
                 throw new FileNotFoundException($"File Not Found In : {path}");
             var options = new JsonSerializerOptions {PropertyNameCaseInsensitive = true };
-
+            options.Converters.Add(new JsonStringEnumConverter());
             return JsonSerializer.Deserialize<List<T>>(File.ReadAllText(path), options) ?? [];
         }
     }

@@ -1,14 +1,13 @@
 ﻿using AutoMapper;
+using ClinicApplication.Controller.SharedController;
 using ClinicApplication.DTOs.Doctor;
 using ClinicApplication.Services.Interfaces;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClinicApplication.Controller
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class DoctorController : ControllerBase
+   
+    public class DoctorController : ApiBaseController
     {
         private readonly IDoctorService _doctorService;
         private readonly IMapper _mapper;
@@ -18,6 +17,11 @@ namespace ClinicApplication.Controller
             _doctorService = doctorService;
             _mapper = mapper;
         }
+
+        public DoctorController()
+        {
+        }
+
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<ActionResult<IEnumerable<DoctorDto>>> GetAll(CancellationToken ct)
